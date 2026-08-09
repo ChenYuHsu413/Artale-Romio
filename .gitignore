@@ -1,0 +1,11 @@
+# PHP 後端執行時產生的房間狀態
+rooms/
+
+# 相依套件（本專案無外部套件，保險起見）
+node_modules/
+
+# OS / 編輯器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

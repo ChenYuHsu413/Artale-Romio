@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>楓之谷 Artale 羅朱小工具 | 羅密歐與茱麗葉組隊任務</title>
+    <!-- SEO & Meta Tags -->
+    <meta name="description" content="專為楓之谷 Artale 羅密歐與茱麗葉（羅朱）組隊任務打造的小工具，支援多人即時同步標記樓層，就算手機鎖定螢幕也不斷線，讓你無痛通關！">
+    <meta name="keywords" content="楓之谷, Artale, 羅密歐與茱麗葉, 羅朱, 羅朱小工具, 組隊任務, 小工具, 遊戲工具, 即時同步">
+    <meta property="og:title" content="楓之谷 Artale 羅朱小工具 | 羅密歐與茱麗葉組隊任務">
+    <meta property="og:description" content="專為楓之谷 Artale 羅朱組隊任務打造的多人即時同步樓層標記小工具。">
+    <meta property="og:type" content="website">
+
+    <!-- Favicon (Magic Wand) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'><rect width='256' height='256' fill='none'/><path d='M232.49,115.51,140.49,23.51a16,16,0,0,0-22.63,0L101.66,39.76h0a16,16,0,0,0,0,22.63l92,92a16,16,0,0,0,22.63,0l16.25-16.25A16,16,0,0,0,232.49,115.51ZM112,56a8,8,0,0,1-8-8V24a8,8,0,0,1,16,0V48A8,8,0,0,1,112,56ZM88,80H48a8,8,0,0,1,0-16H88a8,8,0,0,1,0,16Zm16,40a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v24A8,8,0,0,1,104,120ZM81.66,64.34a8,8,0,0,1-11.32-11.31l16-16a8,8,0,1,1,11.32,11.32Zm6.33,76.65a8,8,0,0,1-11.31,11.31l-32-32A8,8,0,0,1,56,109Z' fill='%236366f1'/></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="noise-overlay"></div>
+    <div class="app-container">
+        <!-- Toast Notification Area -->
+        <div id="toast-container"></div>
+
+        <!-- Home Screen -->
+        <div id="home-screen" class="view-screen active">
+            <div class="glass-card">
+                <div class="logo">
+                    <i class="ph-fill ph-magic-wand"></i>
+                    <h1>組隊任務小工具</h1>
+                    <p class="subtitle">羅密歐與茱麗葉</p>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-target="join-form">進入房間</button>
+                    <button class="tab-btn" data-target="create-form">建立房間</button>
+                </div>
+
+                <div class="form-container">
+                    <!-- Join Form -->
+                    <form id="join-form" class="form-group active">
+                        <div class="input-field">
+                            <i class="ph ph-door"></i>
+                            <input type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" id="join-code" placeholder="房號 6 碼" required>
+                        </div>
+                        <div class="input-field">
+                            <i class="ph ph-lock-key"></i>
+                            <input type="password" inputmode="numeric" pattern="[0-9]{2,4}" minlength="2" maxlength="4" id="join-password" placeholder="密碼 2-4 位數字" required>
+                        </div>
+                        <button type="submit" class="primary-btn join-btn">
+                            <i class="ph ph-sign-in"></i> 進入 (Join)
+                        </button>
+                    </form>
+
+                    <!-- Create Form -->
+                    <form id="create-form" class="form-group">
+                        <div class="input-field">
+                            <i class="ph ph-lock-key"></i>
+                            <input type="password" inputmode="numeric" pattern="[0-9]{2,4}" minlength="2" maxlength="4" id="create-password" placeholder="設定密碼 2-4 位數字" required>
+                        </div>
+                        <button type="submit" class="primary-btn create-btn">
+                            <i class="ph ph-plus-circle"></i> 建立 (Create)
+                        </button>
+                    </form>
+                </div>
+
+                <div class="status-msg" id="connection-status"></div>
+
+                <div style="margin-top: 16px; text-align: center;">
+                    <a href="javascript:void(0);" id="help-btn" class="footer-link" style="font-size: 12px; font-weight: 400;"><i class="ph ph-question"></i> 小工具使用說明</a>
+                </div>
+            </div>
+
+            <div class="credit">
+                <span>© 2026 暗夜殺手萌萌#HwNqQ All rights reserved. | <a href="javascript:void(0);" class="footer-link cat-trigger">要不要看幸運貓貓？</a></span>
+                <div style="margin-top: 8px; opacity: 0.6;">版本：v1.3.0 | 最後更新：2026-03-28 19:49</div>
+            </div>
+        </div>
+
+        <!-- Room Screen -->
+        <div id="room-screen" class="view-screen hidden">
+            <div class="room-header">
+                <div class="room-info">
+                    <span class="pulse-dot" style="background: var(--success);"></span>
+                    <div>
+                        <h2>Room: <span id="display-room-code">------</span></h2>
+                        <div class="room-role">
+                            <span id="my-avatar">👤</span> <strong id="my-name">成員 Member</strong> <span id="my-role"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="room-actions">
+                    <button class="icon-btn" id="copy-btn" title="複製房間資訊">
+                        <i class="ph ph-copy"></i>
+                    </button>
+                    <button class="icon-btn" id="home-btn" style="color: #ef4444;" title="退出房間">
+                        <i class="ph ph-sign-out"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="controls-panel glass-panel">
+
+                    <h3 class="hide-on-mobile">選擇顏色 / 房號</h3>
+                    <p class="sec-desc hide-on-mobile">請選定一個代表你的房間與顏色<br>(只有你選擇後，才能編輯階梯)</p>
+                    <div class="color-picker" id="color-picker" style="margin-bottom: 8px;">
+                        <div class="color-option" data-color="orange" style="--c: #f59e0b;"><span>101</span></div>
+                        <div class="color-option" data-color="blue" style="--c: #3b82f6;"><span>102</span></div>
+                        <div class="color-option" data-color="pink" style="--c: #ec4899;"><span>103</span></div>
+                        <div class="color-option" data-color="green" style="--c: #22c55e;"><span>104</span></div>
+                    </div>
+
+                    <div class="mobile-row flex-column-desktop">
+                        <div class="path-display-container">
+                            <input type="text" id="my-path-input" readonly placeholder="尚未標記任何階梯...">
+                            <button class="action-btn" id="copy-path-btn" style="width: auto; padding: 0 16px;" title="複製路線">
+                                <i class="ph ph-copy"></i>
+                            </button>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-btn danger-btn" id="clear-all-btn" style="width: 100%;">
+                                <i class="ph ph-arrow-counter-clockwise"></i>
+                                <span>重新開始</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-panel glass-panel" id="grid-container"></div>
+            </div>
+
+            <div class="room-footer" id="footer-copy-text" style="text-align: center; margin-bottom: 8px; font-size: 13px; color: var(--text-secondary);"></div>
+            <div class="credit">
+                <span>© 2026 暗夜殺手萌萌#HwNqQ All rights reserved. | <a href="javascript:void(0);" class="footer-link cat-trigger">要不要看幸運貓貓？</a></span>
+                <div style="margin-top: 8px; opacity: 0.6;">版本：v1.3.0 | 最後更新：2026-03-28 19:49</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal Overlay -->
+    <div id="help-modal" class="loading-overlay hidden" style="background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); padding: 20px;">
+        <div class="glass-card" style="position: relative; width: 100%; max-width: 400px; padding: 32px 24px; max-height: 90vh; overflow-y: auto; text-align: left; background: #ffffff;">
+            <button id="close-help-btn" class="icon-btn" style="position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border-radius: 50%;">
+                <i class="ph ph-x"></i>
+            </button>
+            <h2 style="margin-bottom: 24px; color: var(--primary); text-align: center; font-size: 24px;">使用說明</h2>
+            <div style="font-size: 15px; line-height: 1.6; color: var(--text-primary);">
+                <ol style="padding-left: 20px; margin-bottom: 24px; color: var(--text-secondary);">
+                    <li style="margin-bottom: 8px;">由一名玩家建立房間，並將房號與密碼給隊友</li>
+                    <li style="margin-bottom: 8px;">加入房間後，每人選擇好自己負責的房門（101-104）</li>
+                    <li style="margin-bottom: 8px;">找到對的平台時，直接點擊對應的數字方塊作記號</li>
+                    <li style="margin-bottom: 8px;">點擊後路徑將即時同步，全隊可以無痛共享路線</li>
+                </ol>
+                <div style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid var(--danger); padding: 14px; border-radius: 6px;">
+                    <strong style="color: var(--danger); display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <i class="ph-fill ph-warning-circle"></i> 房間自動關閉機制
+                    </strong>
+                    <div style="font-size: 14px; color: var(--text-secondary);">
+                        只要房間 <strong>超過 20 分鐘</strong> 沒有人點亮/取消任何格子（沒有資料更新），系統便會將房間視為閒置並自動刪除關閉。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cat Modal Overlay -->
+    <div id="cat-modal" class="loading-overlay hidden" style="background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); padding: 20px;">
+        <div style="position: relative; max-width: 100%; max-height: 100%; display: flex; justify-content: center; align-items: center; border-radius: 12px;">
+            <button id="close-cat-btn" class="icon-btn" style="position: absolute; top: -16px; right: -16px; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 10; background: var(--surface);">
+                <i class="ph ph-x"></i>
+            </button>
+            <img src="cover.jpg" alt="幸運貓貓" style="max-width: 100%; max-height: 80vh; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); object-fit: contain;">
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>連接房間中...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
