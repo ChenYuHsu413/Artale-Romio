@@ -49,6 +49,8 @@ const els = {
     gridContainer: document.getElementById('grid-container'),
     colorPicker: document.getElementById('color-picker'),
     clearAllBtn: document.getElementById('clear-all-btn'),
+    toggleOrderBtn: document.getElementById('toggle-order-btn'),
+    toggleOrderLabel: document.getElementById('toggle-order-label'),
     myPathInput: document.getElementById('my-path-input'),
     copyPathBtn: document.getElementById('copy-path-btn'),
     footerText: document.getElementById('footer-copy-text'),
@@ -137,6 +139,18 @@ els.clearAllBtn.addEventListener('click', () => {
     clearAllGrid();
 });
 
+// 門號顯示順序偏好（純本地，不同步）：預設 1→4，可切換 4→1
+let doorReversed = localStorage.getItem('rjpq_reversed') === '1';
+function applyOrderPref() {
+    els.gridContainer.classList.toggle('reversed', doorReversed);
+    if (els.toggleOrderLabel) els.toggleOrderLabel.textContent = doorReversed ? '順序 4→1' : '順序 1→4';
+}
+if (els.toggleOrderBtn) els.toggleOrderBtn.addEventListener('click', () => {
+    doorReversed = !doorReversed;
+    localStorage.setItem('rjpq_reversed', doorReversed ? '1' : '0');
+    applyOrderPref();
+});
+
 if (els.helpBtn) els.helpBtn.addEventListener('click', () => els.helpModal.classList.remove('hidden'));
 if (els.closeHelpBtn) els.closeHelpBtn.addEventListener('click', () => els.helpModal.classList.add('hidden'));
 
@@ -189,7 +203,7 @@ function initGrid() {
         const doorsContainer = document.createElement('div');
         doorsContainer.className = 'grid-doors';
 
-        for (let c = GRID_COLS - 1; c >= 0; c--) {
+        for (let c = 0; c < GRID_COLS; c++) {
             const door = document.createElement('div');
             door.className = 'door-btn';
             door.dataset.r = r;
@@ -207,6 +221,7 @@ function initGrid() {
         row.appendChild(doorsContainer);
         els.gridContainer.appendChild(row);
     }
+    applyOrderPref();
 }
 
 function handleDoorClick(r, c) {
