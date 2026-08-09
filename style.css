@@ -503,11 +503,6 @@ body::after {
     flex: 1;
 }
 
-/* 反轉門號顯示順序（4→1），純視覺，不影響點擊記錄與路線 */
-#grid-container.reversed .grid-doors {
-    flex-direction: row-reverse;
-}
-
 .door-btn {
     flex: 1;
     height: 40px;

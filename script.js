@@ -139,16 +139,20 @@ els.clearAllBtn.addEventListener('click', () => {
     clearAllGrid();
 });
 
-// 門號顯示順序偏好（純本地，不同步）：預設 1→4，可切換 4→1
+// 門號顯示順序偏好（純本地，不同步）：預設 1→4，可切換 4→1。
+// 只改「顯示的數字」，格子物理位置與同步資料（data-c）都不變。
 let doorReversed = localStorage.getItem('rjpq_reversed') === '1';
-function applyOrderPref() {
-    els.gridContainer.classList.toggle('reversed', doorReversed);
+function displayNum(c) {
+    return doorReversed ? (GRID_COLS - c) : (c + 1);
+}
+function updateOrderLabel() {
     if (els.toggleOrderLabel) els.toggleOrderLabel.textContent = doorReversed ? '順序 4→1' : '順序 1→4';
 }
 if (els.toggleOrderBtn) els.toggleOrderBtn.addEventListener('click', () => {
     doorReversed = !doorReversed;
     localStorage.setItem('rjpq_reversed', doorReversed ? '1' : '0');
-    applyOrderPref();
+    updateOrderLabel();
+    renderState();
 });
 
 if (els.helpBtn) els.helpBtn.addEventListener('click', () => els.helpModal.classList.remove('hidden'));
@@ -209,7 +213,7 @@ function initGrid() {
             door.dataset.r = r;
             door.dataset.c = c;
 
-            door.innerHTML = `<span class="door-number">${c + 1}</span>`;
+            door.innerHTML = `<span class="door-number">${displayNum(c)}</span>`;
 
             // Left click (Mark correct)
             door.addEventListener('click', () => handleDoorClick(r, c));
@@ -221,7 +225,7 @@ function initGrid() {
         row.appendChild(doorsContainer);
         els.gridContainer.appendChild(row);
     }
-    applyOrderPref();
+    updateOrderLabel();
 }
 
 function handleDoorClick(r, c) {
@@ -299,7 +303,7 @@ function updatePathDisplay() {
         let found = false;
         for (let c = 0; c < GRID_COLS; c++) {
             if (sharedState.grid[r][c] === myColor) {
-                path += (c + 1).toString();
+                path += displayNum(c).toString();
                 found = true;
                 break;
             }
@@ -324,14 +328,14 @@ function renderGrid() {
 
             const markColor = sharedState.grid[r][c];
             let targetClass = 'door-btn';
-            let targetHtml = `<span class="door-number">${c + 1}</span>`;
+            let targetHtml = `<span class="door-number">${displayNum(c)}</span>`;
 
             if (markColor) {
                 targetClass += ` marked color-${markColor}`;
                 if (markColor !== myColor) {
                     targetClass += ' other-player-cell';
                 }
-                targetHtml = `<span class="grid-mark-text">${c + 1}</span>`;
+                targetHtml = `<span class="grid-mark-text">${displayNum(c)}</span>`;
             }
 
             if (cell.className !== targetClass) {
