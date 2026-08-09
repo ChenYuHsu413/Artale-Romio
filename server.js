@@ -186,7 +186,7 @@ function serveStatic(req, res, pathname) {
 
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
-    if (url.pathname === '/sync.php') {
+    if (url.pathname === '/api/sync' || url.pathname === '/sync.php') {
         handleSync(req, res, url.searchParams).catch(() => sendJson(res, { error: '伺服器錯誤' }));
         return;
     }

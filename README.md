@@ -8,24 +8,45 @@
 
 | 檔案 | 說明 |
 |------|------|
-| `index.html` / `style.css` / `script.js` | 前端（與原站一致） |
-| `server.js` | 本機開發用 Node 後端（無外部套件），實作 `sync.php` API |
-| `sync.php` | 給標準 PHP 主機部署用的後端（與 Node 版邏輯相同） |
+| `index.html` / `style.css` / `script.js` | 前端 |
+| `api/sync.js` | Vercel Serverless Function 後端（用 Upstash Redis / Vercel KV 儲存房間） |
+| `server.js` | 本機開發用 Node 後端（記憶體儲存，免設定資料庫） |
+| `sync.php` | （選用）給傳統 PHP 主機部署的後端 |
 
-前端呼叫的後端端點固定為 `sync.php`；Node 版在該路徑上提供相同的 API，所以前端不需改動。
+前端呼叫的後端路徑為 `/api/sync`；本機 `server.js` 與 Vercel `api/sync.js` 都提供同一組 API。
 
-## 本機執行（Node）
+## 本機執行
 
 ```bash
 node server.js
 ```
 
-開啟 http://localhost:8000 。想測試多人同步，用兩個分頁分別建立/加入同一房號即可。
+開啟 http://localhost:8000 。想測多人同步就開兩個分頁加入同一房號。
+（本機版把房間存在記憶體，不需要任何資料庫。）
 
-## 部署到 PHP 主機
+## 部署到 Vercel
 
-把 `index.html`、`style.css`、`script.js`、`sync.php` 一起上傳即可，房間狀態存於 `rooms/` 目錄（需可寫入）。
+GitHub Pages 只能放靜態檔案、不能跑後端，所以改用 Vercel。
+
+1. 到 https://vercel.com 用 GitHub 登入，**Add New → Project**，匯入這個 repo。
+2. framework 選 **Other**（不需設定 build 指令），先不要按 Deploy。
+3. 建立資料庫：專案的 **Storage** 分頁 → 建立一個 **KV / Upstash Redis**（免費方案），
+   連結到本專案。它會自動注入環境變數
+   （`KV_REST_API_URL`、`KV_REST_API_TOKEN`，或 `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`）。
+4. 按 **Deploy**。完成後就能用 `https://你的專案.vercel.app` 多人連線。
+
+> 房間狀態存在 Redis，key 設 20 分鐘 TTL，每次更新自動續期 → 閒置逾時自動關閉。
+
+### 不透過 GitHub（用 Vercel CLI 直接部署）
+
+```bash
+npm i -g vercel
+vercel            # 首次會引導登入與建立專案
+vercel env add KV_REST_API_URL      # 貼上 Upstash 的 REST URL
+vercel env add KV_REST_API_TOKEN    # 貼上 Upstash 的 REST Token
+vercel --prod
+```
 
 ## 備註
 
-- `cover.jpg`（「幸運貓貓」彩蛋圖）未包含，請自行放一張同名圖片即可顯示。
+- `cover.jpg`（「幸運貓貓」彩蛋圖）未包含，放一張同名圖即可顯示。

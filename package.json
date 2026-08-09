@@ -1,0 +1,12 @@
+{
+  "name": "artale-romio",
+  "version": "1.0.0",
+  "description": "楓之谷 Artale 羅密歐與茱麗葉 組隊任務即時同步小工具",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.34.3"
+  }
+}

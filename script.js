@@ -18,7 +18,7 @@ let myCode = null;
 let myPassword = null;
 let myColor = null;
 let myId = Math.random().toString(36).substr(2, 9);
-const SYNC_URL = 'sync.php';
+const SYNC_URL = '/api/sync';
 
 let intentionallyLeft = false; // Flag to prevent auto-reconnect when explicitly leaving
 
